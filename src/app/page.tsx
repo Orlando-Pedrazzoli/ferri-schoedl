@@ -1,7 +1,9 @@
 import { getPageContent } from '@/lib/content-helpers';
 import { siteConfig } from '@/lib/data';
+import { getFaqItems } from '@/lib/faq';
 import { HomeClient } from './HomeClient';
-import { buildPageMetadata } from '@/lib/seo';
+import { buildPageMetadata, buildFaqJsonLd } from '@/lib/seo';
+import JsonLd from '@/components/JsonLd';
 
 export const revalidate = 60;
 
@@ -96,17 +98,27 @@ export default async function Home() {
   };
 
   const oab = configContent['config.contact.oab'] || siteConfig.oab;
+  const faqItems = await getFaqItems();
 
   return (
-    <HomeClient
-      hero={hero}
-      stats={stats}
-      areas={areas}
-      about={about}
-      publicacoesSection={publicacoesSection}
-      cta={cta}
-      cursos={cursos}
-      oab={oab}
-    />
+    <>
+      <JsonLd
+        data={buildFaqJsonLd(faqItems, {
+          path: '/',
+          name: 'Perguntas frequentes | Ferri Schoedl Advocacia',
+        })}
+      />
+      <HomeClient
+        hero={hero}
+        stats={stats}
+        areas={areas}
+        about={about}
+        publicacoesSection={publicacoesSection}
+        cta={cta}
+        cursos={cursos}
+        oab={oab}
+        faqItems={faqItems}
+      />
+    </>
   );
 }

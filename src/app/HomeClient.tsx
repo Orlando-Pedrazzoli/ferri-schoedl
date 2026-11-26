@@ -6,6 +6,7 @@ import { motion } from 'framer-motion';
 import { ArrowRight, BookOpen, MapPin, ChevronRight } from 'lucide-react';
 import { Reveal, RevealStagger, RevealItem } from '@/components/Reveal';
 import { SectionHeading } from '@/components/SectionHeading';
+import { FaqAccordion } from '@/components/FaqAccordion';
 import { useTheme } from '@/components/ThemeProvider';
 // areasDeAtuacao and publicacoes are imported here (not via props)
 // because they contain Lucide icon components that cannot be serialized
@@ -49,6 +50,10 @@ interface HomeClientProps {
     text: string;
   };
   oab: string;
+  faqItems: {
+    question: string;
+    answer: string;
+  }[];
 }
 
 export function HomeClient({
@@ -60,6 +65,7 @@ export function HomeClient({
   cta,
   cursos,
   oab,
+  faqItems,
 }: HomeClientProps) {
   const { theme } = useTheme();
   const isDark = theme === 'dark';
@@ -444,6 +450,31 @@ export function HomeClient({
           </Reveal>
         </div>
       </section>
+
+      {faqItems.length > 0 && (
+        <section className='border-t border-gold-500/8 py-16 sm:py-24 lg:py-32'>
+          <div className='mx-auto max-w-3xl px-4 sm:px-6 lg:px-8'>
+            <SectionHeading
+              label='Dúvidas frequentes'
+              title='Perguntas frequentes'
+              description='Respostas diretas sobre atendimento, áreas de atuação e a primeira consulta.'
+            />
+            <FaqAccordion items={faqItems} />
+            <Reveal className='mt-10 text-center'>
+              <Link
+                href='/faq'
+                className='group inline-flex items-center gap-2 text-[13px] uppercase tracking-[2px] text-gold-500 transition-colors hover:text-gold-400'
+              >
+                Ver todas as perguntas
+                <ArrowRight
+                  size={14}
+                  className='transition-transform group-hover:translate-x-1'
+                />
+              </Link>
+            </Reveal>
+          </div>
+        </section>
+      )}
 
       {/* CTA FINAL */}
       <section className='border-t border-gold-500/8 py-16 sm:py-24 lg:py-32'>

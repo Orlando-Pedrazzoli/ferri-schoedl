@@ -284,14 +284,38 @@ export function buildCourseJsonLd(course: {
   };
 }
 
-export function buildFaqJsonLd(faqs: { question: string; answer: string }[]) {
+export function buildFaqJsonLd(
+  faqs: { question: string; answer: string }[],
+  options?: { path?: string; name?: string },
+) {
+  const path = options?.path ?? '/faq';
+  const url = path === '/' ? SITE_URL : `${SITE_URL}${path}`;
+  const id = `${url}#faq`;
+
   return {
     '@context': 'https://schema.org',
     '@type': 'FAQPage',
-    mainEntity: faqs.map(faq => ({
+    '@id': id,
+    url,
+    name: options?.name ?? 'Perguntas frequentes',
+    inLanguage: 'pt-BR',
+    isPartOf: { '@type': 'WebSite', '@id': `${SITE_URL}/#website` },
+    about: { '@type': 'LegalService', '@id': `${SITE_URL}/#organization` },
+    publisher: { '@type': 'LegalService', '@id': `${SITE_URL}/#organization` },
+    mainEntity: faqs.map((faq, index) => ({
       '@type': 'Question',
+      '@id': `${id}-q${index + 1}`,
       name: faq.question,
-      acceptedAnswer: { '@type': 'Answer', text: faq.answer },
+      acceptedAnswer: {
+        '@type': 'Answer',
+        text: faq.answer,
+        inLanguage: 'pt-BR',
+        author: {
+          '@type': 'LegalService',
+          '@id': `${SITE_URL}/#organization`,
+          name: SITE_NAME,
+        },
+      },
     })),
   };
 }

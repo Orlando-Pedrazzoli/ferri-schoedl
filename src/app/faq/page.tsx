@@ -1,6 +1,5 @@
-import { getPageContent } from '@/lib/content-helpers';
-import { faqItems as fallbackFaqItems } from '@/lib/data';
 import { FaqClient } from './FaqClient';
+import { getFaqItems } from '@/lib/faq';
 import {
   buildPageMetadata,
   buildFaqJsonLd,
@@ -26,32 +25,16 @@ export const metadata = buildPageMetadata({
 });
 
 export default async function FaqPage() {
-  const content = await getPageContent('faq');
-
-  // Parse FAQ items from DB (JSON string) or fallback to data.ts
-  let faqItems = fallbackFaqItems;
-  const dbFaqJson = content['faq.items'];
-  if (dbFaqJson) {
-    try {
-      const parsed = JSON.parse(dbFaqJson);
-      if (Array.isArray(parsed) && parsed.length > 0) {
-        faqItems = parsed;
-      }
-    } catch {
-      // JSON parse failed — use fallback
-    }
-  }
-
-  // Build FAQ structured data for Google Rich Results
-  // Maps faqItems to the {question, answer} shape that buildFaqJsonLd expects
-  const faqJsonLdItems = faqItems.map((item: any) => ({
-    question: item.question || item.pergunta || '',
-    answer: item.answer || item.resposta || '',
-  }));
+  const faqItems = await getFaqItems();
 
   return (
     <>
-      <JsonLd data={buildFaqJsonLd(faqJsonLdItems)} />
+      <JsonLd
+        data={buildFaqJsonLd(faqItems, {
+          path: '/faq',
+          name: 'Perguntas frequentes | Ferri Schoedl Advocacia',
+        })}
+      />
       <JsonLd
         data={buildBreadcrumbJsonLd([
           { name: 'Início', url: SITE_URL },
